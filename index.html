@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة التدريب على رأس العمل</title>
+<style>
+  :root {
+    --green-dark:   #1a4731;
+    --green-main:   #2d6a4f;
+    --green-mid:    #40916c;
+    --green-light:  #74c69d;
+    --green-pale:   #d8f3dc;
+    --gray-dark:    #2c2c2c;
+    --gray-mid:     #5a5a5a;
+    --gray-light:   #e8e8e8;
+    --white:        #ffffff;
+    --shadow:       0 4px 16px rgba(0,0,0,0.12);
+    --radius:       12px;
+    --transition:   0.3s ease;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #f0f4f1;
+    color: var(--gray-dark);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-main) 60%, var(--green-mid) 100%);
+    color: var(--white);
+    padding: 0;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .header-text h1 {
+    font-size: clamp(1.1rem, 3vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .header-text p {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+  .back-btn {
+    margin-right: auto;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: var(--white);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-family: inherit;
+    transition: background var(--transition);
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.28); }
+  .back-btn.visible { display: flex; }
+
+  /* ── Pages ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Home ── */
+  .home-hero {
+    max-width: 1100px;
+    margin: 36px auto 20px;
+    padding: 0 20px;
+    text-align: center;
+  }
+  .home-hero h2 {
+    font-size: clamp(1.2rem, 3.5vw, 1.7rem);
+    color: var(--green-dark);
+    margin-bottom: 10px;
+  }
+  .home-hero p {
+    color: var(--gray-mid);
+    font-size: 0.95rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .categories-grid {
+    max-width: 1100px;
+    margin: 30px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+  }
+
+  /* ── Category Card ── */
+  .cat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+    cursor: pointer;
+  }
+  .cat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+
+  .cat-card-head {
+    background: linear-gradient(135deg, var(--green-main), var(--green-mid));
+    color: var(--white);
+    padding: 22px 20px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    user-select: none;
+  }
+  .cat-icon {
+    width: 50px; height: 50px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .cat-card-head h3 { font-size: 1.1rem; font-weight: 700; }
+  .cat-card-head span.count {
+    margin-right: auto;
+    background: rgba(255,255,255,0.22);
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .chevron {
+    transition: transform var(--transition);
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .cat-card.open .chevron { transform: rotate(180deg); }
+
+  .cat-items {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .cat-card.open .cat-items { max-height: 600px; }
+
+  .cat-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background var(--transition);
+    font-size: 0.95rem;
+    color: var(--gray-dark);
+  }
+  .cat-item:last-child { border-bottom: none; }
+  .cat-item:hover { background: var(--green-pale); color: var(--green-dark); }
+  .cat-item::before {
+    content: '◈';
+    color: var(--green-mid);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+  .cat-item-arrow {
+    margin-right: auto;
+    color: var(--green-light);
+    font-size: 0.85rem;
+  }
+
+  /* ── Content Page ── */
+  .content-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+  .content-hero {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+    color: var(--white);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .content-hero-icon {
+    font-size: 42px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.12);
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .content-hero-text h2 { font-size: clamp(1.15rem, 3vw, 1.5rem); margin-bottom: 6px; }
+  .content-hero-text p  { font-size: 0.87rem; opacity: 0.85; line-height: 1.6; }
+  .content-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    font-size: 0.75rem;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  .content-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .content-section-head {
+    background: var(--green-pale);
+    padding: 14px 20px;
+    font-weight: 700;
+    color: var(--green-dark);
+    font-size: 1rem;
+    border-right: 5px solid var(--green-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .content-section-body {
+    padding: 18px 20px;
+    line-height: 1.9;
+    font-size: 0.93rem;
+    color: var(--gray-mid);
+  }
+  .content-section-body ul {
+    padding-right: 22px;
+    margin-top: 8px;
+  }
+  .content-section-body ul li {
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .content-section-body ul li::marker { color: var(--green-main); }
+
+  .steps-list { list-style: none; padding: 0; }
+  .steps-list li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: #f8fdf9;
+    border-radius: 8px;
+    border: 1px solid var(--green-pale);
+  }
+  .step-num {
+    background: var(--green-main);
+    color: var(--white);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .warning-box {
+    background: #fff8e1;
+    border-right: 5px solid #f59e0b;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: #78350f;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* ── Breadcrumb ── */
+  .breadcrumb {
+    max-width: 860px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+    font-size: 0.82rem;
+    color: var(--gray-mid);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb span { color: var(--green-mid); font-weight: 600; }
+  .breadcrumb a { color: var(--gray-mid); text-decoration: none; cursor: pointer; }
+  .breadcrumb a:hover { color: var(--green-main); }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--green-dark);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 18px;
+    font-size: 0.8rem;
+    margin-top: auto;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 540px) {
+    .content-hero { flex-direction: column; }
+    .content-hero-icon { align-self: flex-start; }
+    .categories-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-inner">
+    <div class="header-logo">🚒</div>
+    <div class="header-text">
+      <h1>منصة التدريب على رأس العمل</h1>
+      <p>الدفاع المدني — وحدة التدريب الميداني</p>
+    </div>
+    <button class="back-btn" id="backBtn" onclick="goHome()">
+      &#8594; الرئيسية
+    </button>
+  </div>
+</header>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="homePage">
+  <div class="home-hero">
+    <h2>مرحباً بك في منصة التدريب الميداني</h2>
+    <p>اختر أحد الأقسام التدريبية أدناه للاطلاع على المحتوى التفصيلي لكل موضوع. يمكنك الضغط على أي بطاقة لعرض المواضيع المتاحة.</p>
+  </div>
+  <div class="categories-grid" id="categoriesGrid"></div>
+</div>
+
+<!-- ══ PAGE: CONTENT ══ -->
+<div class="page" id="contentPage">
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="content-wrap" id="contentWrap"></div>
+</div>
+
+<footer>جميع الحقوق محفوظة &copy; 2025 — منصة التدريب على رأس العمل</footer>
+
+<script>
+const DATA = {
+  categories: [
+    {
+      id: "vehicles",
+      name: "الآليات",
+      icon: "🚒",
+      items: [
+        {
+          id: "ford-rescue",
+          name: "آلية فورد الإنقاذ",
+          icon: "🚑",
+          tag: "آليات الإنقاذ",
+          description: "آلية إنقاذ متعددة الأغراض مجهزة للتدخل السريع في حوادث الطرق والإنقاذ البشري.",
+          sections: [
+            {
+              title: "نظرة عامة على الآلية",
+              icon: "📋",
+              content: "آلية فورد الإنقاذ هي عربة ذات دفع رباعي (4×4) مخصصة لعمليات الإنقاذ السريع. تتميز بخفتها وقدرتها على الوصول إلى المناطق الوعرة وضيقة الوصول."
+            },
+            {
+              title: "المواصفات التقنية",
+              icon: "⚙️",
+              type: "list",
+              items: [
+                "المحرك: 3.5 لتر توربو ديزل بقوة 185 حصاناً",
+                "نظام الدفع: رباعي دائم مع قفل التفاضلية",
+                "وزن الحمولة القصوى: 1500 كغم",
+                "الحجم الكلي: طول 5.4م × عرض 2.1م × ارتفاع 2.3م",
+                "خزان الوقود: 80 لتر (مدى يصل إلى 600كم)",
+                "سرعة الطوارئ القصوى: 140 كم/ساعة",
+                "أنظمة السلامة: ABS + ESC + مساعد الانطلاق"
+              ]
+            },
+            {
+              title: "التجهيزات المثبتة",
+              icon: "🔧",
+              type: "list",
+              items: [
+                "ونش كهربائي أمامي بقدرة شد 4500 كغم",
+                "مولد كهربائي 5 كيلو واط",
+                "أضواء ليد للإضاءة الميدانية",
+                "جهاز اتصالات لاسلكي ثنائي النطاق",
+                "معدات إسعاف أولية متكاملة",
+                "مجموعة أدوات الإنقاذ الأساسية",
+                "حبال وسلالم للإنقاذ الرأسي"
+              ]
+            },
+            {
+              title: "إجراءات تشغيل الآلية",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "إجراء الفحص اليومي للآلية قبل الصرف (الزيوت، المياه، الإطارات، الأضواء)",
+                "التحقق من استيفاء جميع المعدات واكتمالها وفق قائمة التجهيز",
+                "تشغيل المحرك وإعطاؤه دقيقتين للإحماء قبل التحرك",
+                "اختبار الونش ومنظومة الإضاءة الطارئة",
+                "التحقق من صلاحية اللاسلكي وقناة الاتصال",
+                "عند الوصول لموقع الحادث: وضع الآلية بشكل يحمي موقع الحادث ويسهّل العمل",
+                "تأمين الآلية من الانزلاق بمثبتات الإطار عند العمل في المنحدرات"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "يُحظر تجاوز الحمولة القصوى المحددة. عند استخدام الونش يجب التأكد من خلو منطقة الجذب من الأفراد. لا يُشغَّل المولد في الأماكن المغلقة لتجنب التسمم بالغاز."
+            }
+          ]
+        },
+        {
+          id: "commander",
+          name: "آلية الكومندر",
+          icon: "🛻",
+          tag: "آليات القيادة والسيطرة",
+          description: "آلية متعددة الأغراض للقيادة والسيطرة الميدانية، مجهزة بأنظمة اتصالات متقدمة.",
+          sections: [
+            {
+              title: "دور الآلية في العمليات",
+              icon: "📋",
+              content: "تُعدّ آلية الكومندر مركز القيادة المتنقل في موقع الحادث. تؤمّن التنسيق بين الفرق الميدانية وتوفر الاتصال المستمر مع غرفة العمليات الرئيسية. يقودها ضابط الإنقاذ الميداني أو قائد الفرقة."
+            },
+            {
+              title: "المواصفات التقنية",
+              icon: "⚙️",
+              type: "list",
+              items: [
+                "المحرك: 3.0 لتر ديزل بقوة 170 حصاناً",
+                "ناقل الحركة: أوتوماتيكي 8 سرعات",
+                "نظام الدفع: 4×4 مع وضع الدفع الخلفي للطرق المعبدة",
+                "عدد الركاب: حتى 7 أفراد",
+                "طول الهيكل: 4.9م"
+              ]
+            },
+            {
+              title: "منظومة الاتصالات",
+              icon: "📡",
+              type: "list",
+              items: [
+                "راديو VHF/UHF ذو قدرة 50 واط للاتصال بعيد المدى",
+                "جهاز اتصال شبكي (P25) للتشابك مع الأجهزة المحلية",
+                "هاتف أقماري احتياطي",
+                "شبكة واي فاي ميدانية (ردار) لربط الفرق بالكمبيوتر المحمول",
+                "شاشة لعرض الخرائط وتتبع المركبات"
+              ]
+            },
+            {
+              title: "مهام قائد الآلية",
+              icon: "👨‍✈️",
+              type: "steps",
+              items: [
+                "إقامة مركز القيادة الميداني فور الوصول للحادث",
+                "تقدير الموقف وتوزيع المهام على الفرق",
+                "فتح قناة اتصال مع غرفة العمليات وإرسال تقرير الموقف الأولي",
+                "تنظيم تدفق الموارد البشرية والمعدات للحادث",
+                "متابعة سلامة الأفراد العاملين في الموقع",
+                "إعداد التقرير الختامي للحادث"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "يجب إيقاف الآلية في مكان آمن بعيد عن منطقة الخطر المباشر لضمان استمرارية مركز القيادة. لا يُسمح باستخدام منظومة الاتصالات أثناء القيادة إلا للمساعد."
+            }
+          ]
+        },
+        {
+          id: "white-probelin",
+          name: "آلية وايت بروبلين",
+          icon: "🚛",
+          tag: "آليات الحرائق",
+          description: "آلية إطفاء ثقيلة الحجم مخصصة لمكافحة الحرائق الكبيرة وتوفير كميات ضخمة من المياه.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "آلية وايت بروبلين هي سيارة إطفاء ذات هيكل ثقيل تحمل خزاناً ضخماً من الماء والرغوة، وتُستخدم في حرائق المنشآت الصناعية والحرائق الضخمة التي تتطلب كميات مياه كبيرة ومستمرة."
+            },
+            {
+              title: "السعة والمعدات",
+              icon: "⚙️",
+              type: "list",
+              items: [
+                "خزان مياه: 12000 لتر",
+                "خزان رغوة: 600 لتر (مركّزة 3%/6%)",
+                "طلمبة رئيسية: 3000 لتر/دقيقة بضغط 10 بار",
+                "طلمبة احتياطية: 1500 لتر/دقيقة",
+                "مدفع مياه علوي دوّار: يصل مداه إلى 80م",
+                "سلالم مثبتة على الجانبين بارتفاع 10م",
+                "4 خراطيم إطفاء بأقطار مختلفة (45 و70 ملم)"
+              ]
+            },
+            {
+              title: "إجراءات التشغيل",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "وضع الآلية بأمان بعيداً عن مصادر الخطر المباشر مع توجيه مقدمتها للخروج",
+                "تشغيل طلمبة المياه الرئيسية من لوحة التحكم الجانبية",
+                "ضبط ضغط الطلمبة المناسب حسب نوع الحريق (6-10 بار)",
+                "فتح صمامات الخراطيم المطلوبة بشكل تدريجي",
+                "ضبط نسبة خلط الرغوة عند الحاجة (3% أو 6%)",
+                "مراقبة مستوى المياه باستمرار والتنسيق لإمداد إضافي",
+                "عند انتهاء العملية: غسيل المجاري والأنابيب بالماء النظيف"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "لا يجوز تشغيل المدفع العلوي أثناء تحرك الآلية. يُمنع وضع الآلية أسفل الخطوط الكهربائية. عند الإطفاء بالرغوة تجنب توجيه النفاثة على أشخاص أو فتحات كهربائية."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "equipment",
+      name: "المعدات",
+      icon: "🔧",
+      items: [
+        {
+          id: "cutter",
+          name: "جهاز القص والفصل",
+          icon: "✂️",
+          tag: "معدات الإنقاذ",
+          description: "جهاز هيدروليكي متخصص لقص المعادن وفصل هياكل المركبات في حوادث الطرق.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "جهاز القص والفصل الهيدروليكي (Hydraulic Rescue Tools) هو المعدة الأساسية في إنقاذ ضحايا حوادث المركبات. يعمل بضغط هيدروليكي عالٍ يُمكّن من قص المعادن الصلبة، ورفع الأجزاء المانعة، وفتح الأبواب المشوهة."
+            },
+            {
+              title: "مكونات المجموعة",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "القاطع (Cutter): لقص الأعمدة والأجزاء المعدنية الصلبة",
+                "الفاتح (Spreader): لتوسيع الفجوات وفتح الأبواب",
+                "أسطوانة الضغط: لرفع مقدمة السيارة أو أجزاء السقف",
+                "المضخة الهيدروليكية (يدوية أو بمحرك بنزين)",
+                "خراطيم الضغط العالي بأطوال 3م و5م",
+                "وصلات التوزيع للتشغيل المزدوج"
+              ]
+            },
+            {
+              title: "خطوات الاستخدام",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "ارتداء معدات الوقاية الشخصية الكاملة (قفازات، نظارات، خوذة)",
+                "تأمين المركبة من الحركة بمثبتات الإطار والأسافين",
+                "فصل بطارية السيارة لتجنب الاشتعال",
+                "تحديد نقطة القص أو الفتح الأنسب بأقل ضرر ممكن للمحاصر",
+                "توصيل الجهاز المناسب بخرطوم الضغط",
+                "الضغط التدريجي مع مراقبة المحاصر باستمرار",
+                "دعم الأجزاء المقطوعة فور الانفصال لمنع السقوط على المحاصر",
+                "تنظيف الجهاز وفحصه وإعادته لحالة الاستعداد"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "خطر الوسائد الهوائية: تحقق من نشر الوسائد الهوائية قبل الاقتراب. احذر الوقود المتسرب والشرر. لا توجّه فوهة القاطع نحو الأفراد أبداً. يجب دائماً وجود مسعف قرب المحاصر أثناء التدخل."
+            }
+          ]
+        },
+        {
+          id: "saw",
+          name: "المنشار متعدد الأغراض",
+          icon: "🪚",
+          tag: "معدات القطع",
+          description: "منشار ميداني يعمل بالوقود أو الكهرباء، يُستخدم لقطع الخشب والمعادن والخرسانة.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "المنشار متعدد الأغراض (Multi-Purpose Saw) هو أداة قطع ذات استخدامات واسعة في عمليات الإنقاذ والحرائق. يتوفر بنسختين: منشار دوّار للخرسانة والمعادن، ومنشار متأرجح للأخشاب والمواد الخفيفة."
+            },
+            {
+              title: "الأنواع وحقول الاستخدام",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "المنشار الدوّار (Rotary Saw): قطع الخرسانة والحديد وأنابيب المعادن",
+                "منشار الأخشاب (Chainsaw): إزالة الأشجار الساقطة وعوائق المسالك",
+                "المنشار المتذبذب (Oscillating Saw): قطع دقيق للمواد المركبة",
+                "منشار الإنقاذ (Reciprocating Saw): الوصول إلى مناطق ضيقة"
+              ]
+            },
+            {
+              title: "قواعد الاستخدام الآمن",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "ارتداء التجهيزات الواقية: خوذة + واقي الوجه + قفازات مقاومة للقطع + سدادات الأذن",
+                "فحص الشفرة أو السلسلة قبل التشغيل (حدة، تشققات، ترباس التثبيت)",
+                "التأكد من منطقة خلوّها من الأشخاص في نطاق 5 أمتار",
+                "تثبيت المادة المراد قطعها بشكل جيد قبل البدء",
+                "البدء بسرعة منخفضة ثم الزيادة التدريجية حسب نوع المادة",
+                "عدم إجراء قطعين متقاطعين من نفس النقطة",
+                "إيقاف الجهاز وانتظار توقف الشفرة قبل وضعه جانباً"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "لا تستخدم المنشار الدوّار في الأماكن المحاطة بالغازات القابلة للاشتعال. تجنب قطع الأسلاك الكهربائية بالمنشار. انتبه للانتكاس (Kickback) عند قطع المعادن الصلبة — أمسك الجهاز بكلتا اليدين بإحكام."
+            }
+          ]
+        },
+        {
+          id: "air-bags",
+          name: "الوسائد الهوائية",
+          icon: "💨",
+          tag: "معدات الرفع",
+          description: "وسائد ضغط هوائي عالٍ لرفع الأحمال الثقيلة وتحرير المحاصرين تحت الأنقاض.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "الوسائد الهوائية (Air Lifting Bags) أدوات رفع تعمل بالهواء المضغوط من أسطوانة CO2 أو ضاغط هواء. تُستخدم لرفع المركبات والأنقاض الثقيلة وتحرير المحاصرين في الحوادث والانهيارات."
+            },
+            {
+              title: "الأنواع والسعات",
+              icon: "⚙️",
+              type: "list",
+              items: [
+                "وسائد ضغط عالٍ (High Pressure): ضغط 8-12 بار — سعة رفع حتى 75 طناً",
+                "وسائد ضغط منخفض (Low Pressure): ضغط 0.5-1 بار — لرفع الأحمال فوق الأسطح الهشة",
+                "وسائد متوسطة المدى: للاستخدام العام في حوادث الطرق"
+              ]
+            },
+            {
+              title: "طريقة الاستخدام",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "تقييم الحمل المطلوب رفعه وتحديد نوع الوسادة المناسبة",
+                "التأكد من سطح الوضع: صلب ومستوٍ وغير لزج",
+                "إدخال الوسادة بأقل فتحة ممكنة تحت الحمل (لا تقل عن 2.5 سم)",
+                "توصيل خرطوم الهواء بالوسادة ومصدر الهواء",
+                "ضخ الهواء تدريجياً مع مراقبة الحمل المرتفع",
+                "وضع أسافين أمان خشبية بجانب الوسادة كلما ارتفع الحمل",
+                "لا ترفع أكثر من اللازم — أوقف الضخ فور تحقيق الهدف"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "لا تضع أبداً جسمك تحت الحمل المرفوع بالوسادة فقط بدون أسافين أمان. راقب الوسادة للكشف المبكر عن التسريب. لا تضخ الوسادة خارج نطاق الضغط المحدد على غلافها."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "firefighting",
+      name: "الإطفاء",
+      icon: "🔥",
+      items: [
+        {
+          id: "nozzles",
+          name: "القواذف",
+          icon: "💧",
+          tag: "معدات الإطفاء",
+          description: "أدوات التحكم في شكل وضغط تدفق المياه أثناء عمليات الإطفاء.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "القاذف (Nozzle) هو المعدة النهائية التي يتحكم فيها رجل الإطفاء لضبط شكل وكثافة تدفق المياه نحو الحريق. يُعدّ إتقان استخدام القاذف من أهم مهارات الإطفاء الميداني."
+            },
+            {
+              title: "أنواع القواذف",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "القاذف المستقيم (Straight Stream): لإطفاء الحرائق البعيدة وكسر النيران الداخلية",
+                "القاذف المتعدد (Combination Nozzle): يجمع التدفق المستقيم والرذاذ والإغلاق",
+                "قاذف الرذاذ (Fog Nozzle): لخفض درجات الحرارة والحماية من الحرارة الإشعاعية",
+                "القاذف الزجاجي (Smooth Bore): أقوى تدفق ومدى أطول",
+                "القاذف الرغوي (Foam Nozzle): لإنتاج رغوة الإطفاء على السوائل القابلة للاشتعال"
+              ]
+            },
+            {
+              title: "تقنيات الإطفاء بالقاذف",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "تحديد نوع الحريق وتحديد القاذف المناسب قبل التقدم",
+                "التأكد من ثبات خرطوم الإمداد وعدم وجود انحناءات حادة",
+                "الإمساك بالقاذف بكلتا اليدين مع وضع الذراع الخلفية لدعم الارتداد",
+                "عند الدخول للمبنى: ابدأ بتدفق رذاذ على السقف لتبريد الغازات الساخنة",
+                "استخدم الحركة الدائرية مع الرذاذ لتغطية أكبر مساحة",
+                "حافظ على ضغط الخرطوم بالتنسيق مع سائق الآلية",
+                "أغلق القاذف فور السيطرة على الحريق لتوفير المياه"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "لا توجّه تدفق الماء نحو التجهيزات الكهربائية المشغّلة. الارتداد قوي عند الضغط العالي — تأكد من ثباتك قبل فتح القاذف. في الأماكن المغلقة تجنب التدفق المستقيم مباشرة على النيران لتجنب دفع بخار ساخن نحوك."
+            }
+          ]
+        },
+        {
+          id: "hose-folding",
+          name: "طي الخراطيم",
+          icon: "🌀",
+          tag: "معدات الإطفاء",
+          description: "تقنيات طي وترتيب خراطيم الإطفاء لضمان السرعة والكفاءة في التمديد والاسترداد.",
+          sections: [
+            {
+              title: "أهمية إتقان طي الخراطيم",
+              icon: "📋",
+              content: "السرعة في نشر الخراطيم تؤثر مباشرة على زمن السيطرة على الحريق. الطيّ الصحيح يمنع التشابك والانكسار، ويضمن تمديداً سريعاً وسلساً في ميدان العمل."
+            },
+            {
+              title: "طرق الطي المعتمدة",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "الطيّ المزدوج (Flat Fold): الأبسط والأسرع في النشر — مناسب للتخزين في السيارات",
+                "الطيّ الدائري (Donut Roll): للحمل اليدوي والنشر الفردي السريع",
+                "الطيّ العكسي (Reverse Lay): يبدأ النشر من القاذف للسيارة — للعمل في الطوابق العليا",
+                "الطيّ في طاقم (Accordion Fold): مثالي للوضع على صندوق الآلية للنشر الجماعي",
+                "الطيّ الكتفي (Shoulder Load): للحمل والنشر في الأدراج والممرات الضيقة"
+              ]
+            },
+            {
+              title: "خطوات الطيّ الدائري",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "فرد الخرطوم على الأرض بشكل مستقيم والتأكد من إخراج الماء المتبقي",
+                "البدء من طرف القاذف بلفّ الخرطوم حول نفسه بشكل منتظم",
+                "الإمساك باللفّة الأولى بالذراع وإضافة اللفّات التالية بضغط خفيف",
+                "التأكد من أن الوصلات (الكبلات) تقع في الداخل لحمايتها",
+                "تثبيت النهاية بشريط التثبيت أو تحت اللفّات الأخيرة",
+                "كتابة رقم الخرطوم وتاريخ آخر فحص على الطوق"
+              ]
+            },
+            {
+              title: "صيانة الخراطيم",
+              icon: "🔧",
+              type: "list",
+              items: [
+                "غسيل الخراطيم بالماء النظيف بعد كل استخدام",
+                "تجفيف كامل قبل الطيّ لمنع تكون العفن والتشقق",
+                "فحص الخراطيم دورياً للكشف عن النتوءات والتشققات والتسريبات",
+                "تبديل الطيّ بشكل دوري لمنع الانطباع الدائم على نقاط الانحناء",
+                "تشحيم الوصلات بشحم السيليكون منع الصدأ"
+              ]
+            }
+          ]
+        },
+        {
+          id: "connectors",
+          name: "النقاصات والوصلة",
+          icon: "🔗",
+          tag: "معدات الإطفاء",
+          description: "أدوات ربط خراطيم الإطفاء بالمصادر المائية والسيارات ومعدات الإطفاء الأخرى.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "النقاصات والوصلات هي قلب منظومة الإمداد المائي في عمليات الإطفاء. تُتيح توصيل خراطيم بأقطار مختلفة، وتفريع التدفق لعدة نقاط، وضمان وصل محكم لا يتسرب تحت الضغط."
+            },
+            {
+              title: "الأنواع والاستخدامات",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "النقاصة (Reducer): تصغير قطر الخرطوم من 70mm إلى 45mm",
+                "المكبّرة (Increaser): توسيع قطر الخرطوم للاتصال بمصدر كبير",
+                "الوصلة الأنثى/الذكر: لربط طرفين من نفس النوع",
+                "وصلة الإنقاذ السريع (Storz): وصلة لا جنسية تدور نصف دورة للقفل",
+                "غطاء الحماية: لإغلاق الوصلات غير المستخدمة أثناء العمل"
+              ]
+            },
+            {
+              title: "خطوات الربط السليم",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "التحقق من تطابق أحجام الوصلة مع الخرطوم والمصدر",
+                "تنظيف أسنان الخيوط اللولبية من الشوائب والرمل",
+                "إدخال الحشية المطاطية (Washer) في تجويف الوصلة",
+                "إدخال الوصلة يدوياً وتدويرها إلى الأمام حتى التوقف",
+                "إحكام الربط بمفتاح الخراطيم دون إفراط",
+                "فتح الماء تدريجياً والتحقق من عدم التسريب عند كل وصلة",
+                "عند الفصل: أغلق الماء أولاً ثم افتح الوصلة بعكس اتجاه الربط"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "لا تربط وصلات تحت ضغط الماء — احرص على إغلاق المصدر أولاً. الوصلة المشروخة يجب استبدالها فوراً ولا تُستخدم. الربط غير الكامل قد ينفك فجأة ويُسبب إصابات للقريبين."
+            }
+          ]
+        },
+        {
+          id: "distributor",
+          name: "الموزع والمجمع",
+          icon: "🔀",
+          tag: "معدات الإطفاء",
+          description: "أدوات توزيع وتجميع تدفق المياه بين الخراطيم والمصادر المتعددة أثناء العمليات.",
+          sections: [
+            {
+              title: "الفرق بين الموزع والمجمع",
+              icon: "📋",
+              content: "الموزع (Divider) يأخذ خطاً واحداً من الماء ويوزعه على خطوط متعددة. المجمع (Collector/Siamese) يجمع خطوطاً متعددة في خط واحد. كلاهما أداة محورية في إدارة الإمداد المائي للعمليات الكبيرة."
+            },
+            {
+              title: "أنواع الموزع والمجمع",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "موزع ثنائي: مدخل واحد (70mm) + مخرجان (45mm لكل خط)",
+                "موزع ثلاثي: مدخل واحد + ثلاثة مخارج مستقلة",
+                "مجمع ثنائي (Siamese): مدخلان (45mm) + مخرج واحد (70mm)",
+                "مجمع رباعي: أربعة مداخل + مخرجان للتغذية الفائقة",
+                "الموزع المجمع (Manifold): يجمع الوظيفتين في قطعة واحدة"
+              ]
+            },
+            {
+              title: "الاستخدام في العمليات",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "تقييم عدد الخطوط المطلوبة وتحديد هل نحتاج موزع أو مجمع",
+                "وضع الموزع/المجمع في موقع مركزي يسهل الوصول إليه",
+                "توصيل الخطوط بالترتيب: الخط الرئيسي أولاً ثم الفروع",
+                "فتح صمامات الموزع تدريجياً خطاً خطاً مع مراقبة الضغط",
+                "إغلاق الخطوط غير المستخدمة لصيانة الضغط",
+                "عند استخدام المجمع: تأكد من ضغط متساوٍ في خطوط التغذية",
+                "بعد العملية: فصل الخطوط وتصريف المياه المتبقية قبل الطيّ"
+              ]
+            },
+            {
+              title: "تنبيهات السلامة",
+              icon: "⚠️",
+              type: "warning",
+              content: "فتح الصمامات فجأة يُولّد موجة ضربة ماء (Water Hammer) تُلحق ضرراً بالمعدات والأفراد — دائماً افتح تدريجياً. تحقق من ثبات الموزع على الأرض حتى لا يدور بفعل ضغط الماء."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "rescue",
+      name: "الإنقاذ",
+      icon: "🦺",
+      items: [
+        {
+          id: "forcible-entry",
+          name: "معدات الدخول القهري",
+          icon: "🚪",
+          tag: "تقنيات الإنقاذ",
+          description: "معدات وتقنيات الدخول الإجباري للمباني والمركبات لإنقاذ المحاصرين.",
+          sections: [
+            {
+              title: "نظرة عامة",
+              icon: "📋",
+              content: "الدخول القهري (Forcible Entry) هو مجموعة التقنيات والمعدات المستخدمة لفتح الأبواب والنوافذ والفتحات الأخرى بالقوة للوصول السريع إلى الحرائق أو الضحايا المحاصرين. يتطلب معرفة دقيقة بأنواع الأبواب وأقفالها لاختيار الأسلوب الأمثل."
+            },
+            {
+              title: "معدات الدخول القهري",
+              icon: "🔧",
+              type: "list",
+              items: [
+                "فأس النجاتية (Halligan Bar): الأداة الرئيسية متعددة الاستخدام",
+                "الفأس القاطعة (Flat Head Axe): لكسر الأبواب والنوافذ",
+                "مطرقة المدفع (Sledgehammer): لكسر الجدران الجبسية والأبواب الثقيلة",
+                "القاطع الهيدروليكي للأقفال (Hydraulic Door Ram)",
+                "المنشار الميداني: لقطع الجدران والأسقف",
+                "الإزميل والمطرقة: للعمل الدقيق في الأقفال والمزاليج",
+                "جهاز الليزر لاستشعار الحرارة: للكشف عن مصدر الحريق قبل الفتح"
+              ]
+            },
+            {
+              title: "أساليب الدخول",
+              icon: "🗂️",
+              type: "list",
+              items: [
+                "دخول القيد المزدوج (Double Deadbolt): فأس النجاتية + الفأس القاطعة",
+                "دخول الأبواب المنزلقة: تحديد موضع الإغلاق وكسر القضبان",
+                "دخول النوافذ: تحديد النافذة الأقل خطورة وكسر الزجاج في الزاوية السفلى",
+                "دخول الجدران الجبسية: الضرب بالمطرقة عند الدعامات الخشبية",
+                "دخول البوابات الحديدية: القطع الهيدروليكي عند رقبة القفل"
+              ]
+            },
+            {
+              title: "خطوات الدخول الآمن",
+              icon: "▶️",
+              type: "steps",
+              items: [
+                "تقييم الباب: نوعه، اتجاه الفتح، نوع القفل، مادة البناء",
+                "لمس الباب بظهر اليد: إذا كان ساخناً جداً لا تفتحه من الأمام",
+                "تموضع الفريق: ابتعد عن خط الفتح المباشر تجنباً للطرد الحراري",
+                "استخدام فأس النجاتية: إدخال النقطة المنحنية عند الإطار وفوق القفل",
+                "الرفع برفق مع الضرب المتزامن بالفأس القاطعة لإدخالها",
+                "قبل الدخول: تهوية سريعة لمنع مفعول الدخيل الحراري (Backdraft)",
+                "الدخول في وضع منخفض مع مراقبة السقف بحثاً عن النيران المتراكمة"
+              ]
+            },
+            {
+              title: "تحذير: الدخول والانفجار الحراري",
+              icon: "⚠️",
+              type: "warning",
+              content: "خطر الانفجار الحراري (Backdraft): إذا لاحظت دخاناً أصفر-بني داكناً يتسرب من حواف الباب، وزجاجاً متلوناً بالسخام، وقلة مرئية للنيران — أوقف الدخول وابدأ بالتهوية من الأعلى (الحل الأول). لا تفتح الباب مباشرة في هذه الحالة."
+            },
+            {
+              title: "صيانة معدات الدخول",
+              icon: "🔧",
+              type: "list",
+              items: [
+                "شحذ حواف الفأس القاطعة وفأس النجاتية بعد كل استخدام",
+                "فحص يد الفأس (الخشبية أو الفيبرجلاس) للكشف عن التشققات",
+                "تشحيم مفاصل المطرقة الهيدروليكية بشكل دوري",
+                "تخزين الأدوات في حوامل مخصصة بعيداً عن الرطوبة",
+                "توثيق كل استخدام وأي تلف لاحظته في سجل المعدات"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+let openCard = null;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const isHome = id === 'homePage';
+  document.getElementById('backBtn').classList.toggle('visible', !isHome);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  showPage('homePage');
+  openCard = null;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('open'));
+}
+
+function buildHome() {
+  const grid = document.getElementById('categoriesGrid');
+  DATA.categories.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.id = 'cat-' + cat.id;
+
+    const itemsHTML = cat.items.map(item =>
+      `<div class="cat-item" onclick="openItem('${cat.id}','${item.id}', event)">
+        <span>${item.icon}</span>
+        <span>${item.name}</span>
+        <span class="cat-item-arrow">&#8249;</span>
+      </div>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="cat-card-head" onclick="toggleCard('${cat.id}')">
+        <div class="cat-icon">${cat.icon}</div>
+        <h3>${cat.name}</h3>
+        <span class="count">${cat.items.length} موضوع</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="cat-items">${itemsHTML}</div>`;
+
+    grid.appendChild(card);
+  });
+}
+
+function toggleCard(catId) {
+  const card = document.getElementById('cat-' + catId);
+  if (openCard && openCard !== card) {
+    openCard.classList.remove('open');
+  }
+  card.classList.toggle('open');
+  openCard = card.classList.contains('open') ? card : null;
+}
+
+function openItem(catId, itemId, e) {
+  e && e.stopPropagation();
+  const cat  = DATA.categories.find(c => c.id === catId);
+  const item = cat.items.find(i => i.id === itemId);
+
+  document.getElementById('breadcrumb').innerHTML =
+    `<a onclick="goHome()">الرئيسية</a> &#8249; <span>${cat.name}</span> &#8249; <span>${item.name}</span>`;
+
+  const wrap = document.getElementById('contentWrap');
+  let html = `
+    <div class="content-hero">
+      <div class="content-hero-icon">${item.icon}</div>
+      <div class="content-hero-text">
+        <h2>${item.name}</h2>
+        <p>${item.description}</p>
+        <span class="content-badge">${item.tag}</span>
+      </div>
+    </div>`;
+
+  item.sections.forEach(sec => {
+    html += `<div class="content-section">
+      <div class="content-section-head"><span>${sec.icon}</span>${sec.title}</div>
+      <div class="content-section-body">`;
+
+    if (!sec.type || sec.type === 'text') {
+      html += `<p>${sec.content}</p>`;
+    } else if (sec.type === 'list') {
+      html += `<ul>${sec.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+    } else if (sec.type === 'steps') {
+      html += `<ol class="steps-list">${sec.items.map((s, i) =>
+        `<li><div class="step-num">${i+1}</div><div>${s}</div></li>`).join('')}</ol>`;
+    } else if (sec.type === 'warning') {
+      html += `<div class="warning-box"><span>⚠️</span><div>${sec.content}</div></div>`;
+    }
+
+    html += `</div></div>`;
+  });
+
+  wrap.innerHTML = html;
+  showPage('contentPage');
+}
+
+buildHome();
+</script>
+</body>
+</html>
